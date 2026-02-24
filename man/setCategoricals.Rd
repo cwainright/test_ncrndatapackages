@@ -7,7 +7,14 @@
 setCategoricals(catvar_files, categoricals, verbose = F)
 }
 \arguments{
-\item{verbose}{}
+\item{catvar_files}{(vector, required): a vector of filenames where files are from EMLassemblyline::template_categorical_variables() (e.g., c('catvars_Trees.txt', 'catvars_Vines.txt'))}
+
+\item{categoricals}{(list, required): a list of key-value pairs. Keys are among-file combinations of ['attributeName','code'] (e.g., ['Unit_Name','CHOH'] or ['Vine','1'])}
+
+\item{verbose}{(bool, optional, default False): True or False. True maximizes console messaging and False minimizes messsages.}
+}
+\value{
+None
 }
 \description{
 Title

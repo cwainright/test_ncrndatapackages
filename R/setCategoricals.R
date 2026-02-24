@@ -3,11 +3,11 @@
 
 #' Title
 #'
-#' @param catvar_files
-#' @param categoricals
-#' @param verbose
+#' @param catvar_files (vector, required): a vector of filenames where files are from EMLassemblyline::template_categorical_variables() (e.g., c('catvars_Trees.txt', 'catvars_Vines.txt'))
+#' @param categoricals (list, required): a list of key-value pairs. Keys are among-file combinations of ['attributeName','code'] (e.g., ['Unit_Name','CHOH'] or ['Vine','1'])
+#' @param verbose (bool, optional, default False): True or False. True maximizes console messaging and False minimizes messsages.
 #'
-#' @returns
+#' @returns None
 #' @export
 #'
 #' @examples
@@ -60,7 +60,7 @@ setCategoricals <- function(catvar_files, categoricals, verbose=F){
     #
     for (f in catvar_files){
         fpath <- file.path(PREFIX,f) # PREFIX is a global variable that's instantiated outside the scope of this function
-        df <- base::read.delim(fpath, sep = "\t", header = TRUE, strip.white = TRUE)
+        df <- utils::read.delim(fpath, sep = "\t", header = TRUE, strip.white = TRUE)
         cat(normal(paste0('Updating ',fpath,'\n')))
         for(i in seq(1:nrow(df))){
             attribute <- df$attributeName[i]
@@ -92,7 +92,7 @@ setCategoricals <- function(catvar_files, categoricals, verbose=F){
 
 
         fileConn<-file(fpath)
-        base::write.table(df, fileConn, sep = "\t", row.names = FALSE, col.names = TRUE, quote = FALSE)
+        utils::write.table(df, fileConn, sep = "\t", row.names = FALSE, col.names = TRUE, quote = FALSE)
         cat('--------------------------------------------------------------------\n') # print a line between the files
     }
 }

@@ -18,10 +18,8 @@ LazyData: true
 Imports:
     dplyr
     ,crayon
-    ,base
     ,renv
     ,remotes
-    ,devtools
 URL:
 BugReports:
 RoxygenNote: 7.3.2

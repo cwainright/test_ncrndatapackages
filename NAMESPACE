@@ -1,3 +1,9 @@
 exportPattern("^[[:alpha:]]+")
-importFrom("utils", "install.packages", "read.delim", "tail",
-               "write.csv", "write.table")
+import("utils")
+import('crayon')
+import('renv')
+import('remotes')
+import('dplyr')
+import('magrittr')
+import('assertthat')
+

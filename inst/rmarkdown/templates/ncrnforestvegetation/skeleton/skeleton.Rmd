@@ -1,0 +1,342 @@
+---
+title: "NCRN Forest Vegetation Data Package"
+author: "Charlie Wainright"
+date: today
+output: output_format
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Getting Started
+
+## Update NCRNDataPackages
+
+Update your NCRNDataPackages install so that you have the latest version
+
+```{r}
+library('remotes')
+options(download.file.method = "wininet")
+remotes::install_github('NCRN/NCRNDataPackages')
+```
+
+
+## Skeleton the project
+
+Several parts of `NCRNDataPackages` assume that you have a standard working directory structure. 
+The following function creates three standard directories if they don't already exist. 
+1. 'originals': a folder to hold the csv files from your data export in MS Access. These csvs are un-processed.
+2. 'data': a folder to hold the csv files from your data export in MS Access. These csvs are created, processed, and deleted by NCRNDataPackages.
+3. 'data_package': a folder to hold the data package files (xml, csv)
+
+
+```{r}
+NCRNDataPackages::skeleton()
+```
+
+## Copy your data csv files into 'originals'
+
+Do not add files to the 'data' folder; `NCRNDataPackages` will add files to this folder for you.
+Copy your csv files into the 'originals' folder, not the 'data' folder.
+
+```{r}
+library(NCRNDataPackages)
+NCRNDataPackages::environment(dependencies = 'default',github_packages = 'default')
+# assumes that your project has folders inside working directory:
+# 'original'
+# 'data'
+# 'data_package'
+#
+# if you don't have those folders, you need to make them with NCRNDataPackages::skeleton() before running resetProject()
+NCRNDataPackages::resetProject(
+    originalfiles = 'original'
+    ,datafiles = 'data'
+    ,targets = c('data','data_package')
+    ,blanks = NCRNDataPackages::NETWORK_CONSTANTS[['NCRN']][['FORESTVEGETATION']][['BLANKS']]
+    )
+
+```
+
+# Make the data package files
+
+## Data package variables
+
+```{r}
+METADATA_ID <- "ncrn_forest_vegetation_cumulative_through2025_metadata"
+DATAFOLDER <- 'data'
+PACKAGE_TITLE <- "National Capital Region Network Forest Vegetation Monitoring Data Package - cumulative through 2025"
+NETWORK <- 'NCRN'
+PROTOCOL <- 'FORESTVEGETATION'
+```
+
+## Data Package Core
+
+```{r}
+EMLassemblyline::template_core_metadata(path = PREFIX, license = "CC0") # that '0' is a zero!
+NCRNDataPackages::setCore(path = DATAFOLDER, network = 'NCRN', protocol = 'FORESTVEGETATION')
+```
+
+## Data Package Attributes
+
+```{r}
+data_files <- names(NCRNDataPackages::GLOBAL_CONSTANTS[['NCRN']][['FORESTVEGETATION']][['PACKAGE']][['DATA_FILES']])
+EMLassemblyline::template_table_attributes(path = DATAFOLDER, data.table = data_files, write.file = TRUE)
+attributes_files <- list.files(path = DATAFOLDER, pattern = "^attributes.*\\.txt$")
+NCRNDataPackages::setAttributes(attributes_files = attributes_files, attributes = NCRNDataPackages::GLOBAL_CONSTANTS[['NCRN']][['FORESTVEGETATION']][['ATTRIBUTES']], verbose=F)
+NCRNDataPackages::validateAttributes(attributes_files = attributes_files)
+```
+
+## Data Package Categorical Variables
+
+```{r}
+EMLassemblyline::template_categorical_variables(path = DATAFOLDER, data.path = DATAFOLDER, write.file = TRUE)
+catvar_files <- list.files(path = PREFIX, pattern = "^catvars.*\\.txt$")
+NCRNDataPackages::setCategoricals(catvar_files = catvar_files, categoricals = NCRNDataPackages::GLOBAL_CONSTANTS[['NCRN']][['FORESTVEGETATION']][['CATEGORICALS']])
+NCRNDataPackages::validateCategoricals(catvar_files = catvar_files)
+```
+
+# Make the EML object
+
+## Geographic Coverage
+
+```{r}
+TABLE <- NCRNDataPackages::getAttribute(network = 'NCRN', protocol = 'FORESTVEGETATION', level = 'COVERAGE', sublevel = 'GEOGRAPHIC', attribute = 'DATA_NAMES')
+LATITUDE <- NCRNDataPackages::getAttribute(network = 'NCRN', protocol = 'FORESTVEGETATION', level = 'COVERAGE', sublevel = 'GEOGRAPHIC', attribute = 'LATITUDE')
+LONGITUDE <- NCRNDataPackages::getAttribute(network = 'NCRN', protocol = 'FORESTVEGETATION', level = 'COVERAGE', sublevel = 'GEOGRAPHIC', attribute = 'LONGITUDE')
+SITENAME <- NCRNDataPackages::getAttribute(network = 'NCRN', protocol = 'FORESTVEGETATION', level = 'COVERAGE', sublevel = 'GEOGRAPHIC', attribute = 'SITENAME')
+
+EMLassemblyline::template_geographic_coverage(
+    path = file.path(DATAFOLDER)
+    ,data.path = file.path(DATAFOLDER)
+    ,data.table = TABLE
+    ,lat.col = LATITUDE
+    ,lon.col = LONGITUDE
+    ,site.col = LONGITUDE
+    ,write.file = TRUE
+    )
+```
+
+## Taxonomic Coverage
+
+WARNING! Taxonomic coverage takes a long time to run!
+
+```{r}
+# EMLassemblyline::template_taxonomic_coverage(
+#     path = file.path(DATAFOLDER)
+#     ,data.path = file.path(DATAFOLDER)
+#     ,taxa.table = NCRNDataPackages::GLOBAL_CONSTANTS[['NCRN']][['FORESTVEGETATION']][['COVERAGE']][['TABLE']]
+#     ,taxa.col = NCRNDataPackages::GLOBAL_CONSTANTS[['NCRN']][['FORESTVEGETATION']][['COVERAGE']][['TABLE']]
+#     ,taxa.authority = c(3,11)
+#     ,taxa.name.type = 'scientific'
+#     ,write.file = TRUE
+#     )
+```
+
+## Create EML file
+
+```{r}
+DATA_NAMES <- NCRNDataPackages::getAttribute(network = 'NCRN', protocol = 'FORESTVEGETATION', level = 'PACKAGE', attribute = 'DATA_NAMES')
+DATA_DESCRIPTIONS <- NCRNDataPackages::getDataDescriptions(network = 'NCRN', protocol = 'FORESTVEGETATION', level = 'PACKAGE', attribute = 'DATA_DESCRIPTIONS')
+DATA_TYPE <- NCRNDataPackages::getDataDescriptions(network = 'NCRN', protocol = 'FORESTVEGETATION', level = 'PACKAGE', attribute = 'DATA_TYPE')
+
+my_metadata <- EMLassemblyline::make_eml(path = file.path(DATAFOLDER),
+               dataset.title = PACKAGE_TITLE,
+               data.table = data_files,
+               data.table.name = DATA_NAMES,
+               data.table.description = DATA_DESCRIPTIONS,
+               data.table.url = DATA_URLS,
+               temporal.coverage = c(STARTDATE, ENDDATE),
+               maintenance.description = DATA_TYPE,
+               package.id = METADATA_ID,
+               return.obj = TRUE, 
+               write.file = FALSE)
+
+
+## Check for EML validity 
+EML::eml_validate(my_metadata)
+```
+
+If your EML is valid you should see the following (admittedly cryptic) result:
+```
+# [1] TRUE
+# attr(,"errors")
+# character(0)
+```
+## Save the EML object
+
+Saving the EML object means that you don't have to repeat all of the steps above if you just need to pick back up quickly.
+
+```{r}
+fpath <- file.path('enter_a_filename','.rds')
+base::saveRDS(object = my_metadata, file = fpath) # write
+base:readRDS(fpath) # read
+```
+
+# NPS Things
+
+## Controlled Unclassified Information (CUI)
+
+This is a required step. It is important to indicate not only that your data 
+package contains CUI, but also to inform users if your data package does NOT
+contain CUI because empty fields can be ambiguous (does it not contain CUI or
+did the creators just miss that step?). You can choose from one of five CUI
+dissemination codes. Watch out for the spaces! These are:
+  * PUBLIC - Does NOT contain CUI.
+  * FED ONLY - Contains CUI. Only federal employees should have access (similar to "internal only" in DataStore).
+  * FEDCON - Contains CUI. Only federal employees and federal contractors should have access (also very much like current "internal only" setting in DataStore).
+  * DL ONLY - Contains CUI. Should only be available to a named list of individuals (where and how to list those individuals TBD)
+  * NOCON - Contains CUI. Federal, state, local, or tribal employees may have access, but contractors cannot.
+More information about these codes can be found at: [https://www.archives.gov/cui/registry/limited-dissemination](https://www.archives.gov/cui/registry/limited-dissemination)
+
+```{r cui_dissemination}
+my_metadata <- EMLeditor::set_cui_code(my_metadata, "PUBLIC")
+# note that in this case I have added the CUI code to the original R object, 
+# "my_metadata" but by giving it a new name, i.e. "my_meta2" I could have
+# created a new R object. Sometimes creating a new R object is preferable 
+# because if you make a mistake you don't need to start over again.
+```
+
+
+## Intellectual Rights
+
+  * "restricted": If the data contains Controlled Unclassified Information (CUI), the intellectual rights must read: **"This product has been determined to contain Controlled Unclassified Information (CUI) by the National Park Service, and is intended for internal use only. It is not published under an open license. Unauthorized access, use, and distribution are prohibited."**
+
+  * "CC0": If you need a license, for instance if you are working with a partner organization that requires a license, use CC0: **"The person who associated a work with this deed has dedicated the work to the public domain by waiving all of his or her rights to the work worldwide under copyright law, including all related and neighboring rights, to the extent allowed by law. You can copy, modify, distribute and perform the work, even for commercial purposes, all without asking permission."**
+
+  * "public": If the data do not contain CUI, the default is the public domain. The intellectual rights must read: **"This work is in the public domain. There is no copyright or license."**
+
+The `set_int_rights()` function will also put the name of your license in a field in EML for DataStore harvesting.
+
+```{r int_rights}
+# choose from "restricted", "public" or "CC0" (zero), see above:
+my_metadata <- EMLeditor::set_int_rights(my_metadata, "public")
+```
+
+## Add a data package DOI
+Add your data package's Digital Object Identifier (DOI) to the metadata. The `set_datastore_doi()` initiates a draft data package reference on DataStore, and populates the reference with a title pulled from your metadata, “[DRAFT] : <your data package title>”. This temporary title is purely for your tracking purposes and can easily be updated later. The `set_datastore_doi()` function will then insert the corresponding DOI for your data package into your metadata. Now that a draft reference has been initiated on DataStore, it is possible to fill in the online URL for each data file. `set_datastore_doi()` automatically does that for you too. There are a few things to keep in mind:
+  1) Your DOI and the data package reference are not yet active and are not publicly accessible until after review and activation/publication.
+  2) We suggest you NOT manually upload files. If you manually upload your files, be sure to upload your data package to the correct draft reference! It is easy to create several draft references with the same draft title but different DataStore reference IDs and DOIs. So check the reference ID number carefully
+  3) There is no need to fill in additional fields in DataStore at this point - many of them will be auto-populated based on the metadata you upload. Any fields you do populate will be over-written by the content in your metadata.
+```{r DS_doi}
+# my_metadata <- EMLeditor::set_datastore_doi(my_metadata)
+```
+
+If you already have a draft reference on DataStore that you want to upload your data package to (for instance, during peer review you noticed you needed to make some adjustments), you can add the DOI to metadata without creating a new draft reference using:
+```{r DS_manual_doi}
+# my_metadata <- EMLeditor::set_doi(my_metadata, 2308861)
+```
+where the 1234567 number corresponds to the 7-digit DataStore reference ID.
+
+## Add information about a DRR (optional) 
+If you are producing (or plan to produce) a DRR, add links to the DRR describing the data package.
+
+You will need the DOI for the DRR you are drafting as well as the DRR's Title. Go to DataStore and initiate a draft DRR, including a title. For the purposes of the data package, there is no need to populate any other fields. At this point, you do not need to activate the DRR reference and, while a DOI has been reserved for your DRR,
+it will not be activated until after publication so that you have plenty of 
+time to construct the DRR.
+```{r DRR_links}
+# my_metadata <- EMLeditor::set_drr(my_metadata, 7654321, "DRR Title")
+```
+
+## Set the language 
+This is the human language (as opposed to computer language) that the data package and metadata are constructed in. Examples include English, Spanish, Navajo, etc. A full list of available languages is available from the Libraryof Congress. Please use the "English Name of Language" as an input. The function will then convert your input to the appropriate 3-character ISO 639-2 code.Available languages: [https://www.loc.gov/standards/iso639-2/php/code_list.php](https://www.loc.gov/standards/iso639-2/php/code_list.php)
+```{r language}
+my_metadata <- EMLeditor::set_language(my_metadata, "English")
+```
+## Add content unit links 
+These are the park units where data were collected from, for instance ROMO, not ROMN. If the data package includes data from more than one park, they can all be listed. For instance, if data were collected from all park units within a network, each unit should be listed separately rather than the network. This is because the geographic coordinates corresponding to bounding boxes for each park unit listed will automatically be generated and inserted into the metadata. Individual park units will be more informative than the bounding box for the entire network.
+```{r content_units}
+fname <- file.path(PREFIX, "Plots.csv")
+df <- read.csv(fname, header=TRUE)
+park_units <- unique(df$l_Unit_Code)
+my_metadata <- EMLeditor::set_content_units(eml_object = my_metadata, park_units = park_units)
+```
+
+## Add the Producing Unit(s)
+This is the unit(s) responsible for generating the data package. It may be a single park (ROMO) or a network (ROMN). It may be identical to the units listed in the previous step, overlapping, or entirely different.
+```{r prod_units}
+# a single producing unit:
+my_metadata <- EMLeditor::set_producing_units(eml_object = my_metadata, prod_units = NETWORK)
+# alternatively, a list of producing units:
+# my_metadata <- EMLeditor::set_producing_units(my_metadata, c("ROMN", "GRYN"))
+```
+
+## Add your data package to a DataStore project (optional)
+You can add a project to your metadata. Once the metadata are extracted on DataStore, your data package will automatically be added to the DataStore project. A few things to keep in mind: 
+1) DataStore only supports one project connection and will use the first DataStore project in your metadata (although you can have many other projects).
+2) DataStore will only make connections between data packages and projects; it will not remove them. If you want to remove the connection you must do it manually via the web interface.
+3) The project must be public to add it to metadata.
+4) Whoever uploads and extracts the metadata on DataStore must have ownership level permissions on both the data package and the project.
+```{r add_project}
+# where "1234567" is the DataStore Reference id for the Project
+# that the data package should be linked to.
+
+# Here, we're linking our data package to the existing DataStore "project" called "NCRN Forest Vegetation Monitoring"
+# https://irma.nps.gov/DataStore/Reference/Profile/2170028
+my_metadata <- EMLeditor::set_project(eml_object = my_metadata, project_reference_id = 2170028)
+```
+
+# FUNCTION 8 - Validate your EML 
+Almost done! This is another great time to validate your EML and make sure
+Everything is schema valid. Run:
+```{r val_eml}
+EML::eml_validate(my_metadata)
+```
+if your EML is valid you should see the following (admittedly cryptic):
+[1] TRUE
+attr(,"errors")
+character(0)
+
+if your EML is not schema valid, the function will notify you of specific problems you need to address. We HIGHLY recommend that you use the EMLassemblyline and/or EMLeditor functions to fix your EML and do not attempt to edit it by hand.
+
+## Write your EML to an xml file 
+Now it's time to convert your R object to an .xml file and save it. Keep in mind that the file name should end with "_metadata.xml".
+```{r write_eml}
+EML::write_eml(my_metadata, file.path(DATAFOLDER, METADATA_ID))
+```
+
+## Check your .xml file  
+Your EML metadata file should be ready for upload. You can run some additional tests on your .xml metadata file using `check_eml()`. This function assumes there is only one .xml file in the directory:
+```{r check_eml}
+# https://github.com/nationalparkservice/EMLeditor/blob/7073de533e183f9b2c4d0f4ce2402e42217c0d14/inst/rmarkdown/templates/editable_eml_creation_workflow/skeleton/skeleton.Rmd#L339
+DPchecker::run_congruence_checks("data", check_metadata_only = TRUE)
+```
+
+## Check your data package 
+If your data package is now complete, you can run some test prior to upload to make sure that the package fits some minimal set of requirements and that the data and metadata are properly specified and coincide.
+This assumes that your data package is in the root of your R project. 
+```{r congruence_tests}
+# this assumes that the data package is the working directory
+# DPchecker::run_congruence_checks()
+
+# if your data package is somewhere else, specify that:
+# run_congruence_checks("C:/Users/<yourusername>/Documents/my_data_package")
+DPchecker::run_congruence_checks(directory="data", skip_cols=c('Retire_Date'))
+```
+
+
+# FUNCTION 9 - Upload your data package 
+If everything checked out, you should be ready to upload your data package! We recommend using `upload_data_package()` to accomplish this. The function automatically checks your DOI and uploads to the correct reference on DataStore. All of your files for the data package need to be in the same folder, there can be only one .xml file (ending in "_metadata.xml") and all the other files should be data files in .csv format. Each individual file should be < 32Mb.  If you have files > 32Mb, you will need to upload them manually using the web interface on DataStore. 
+```{r upload}
+# this assumes your data package is in the current working directory
+
+# If your data package is somewhere else, specify that:
+#upload_data_package("C:/Users/<yourusername>/Documents/my_data_package)
+
+data_package_files <- list.files(path = DATAFOLDER, pattern = "*.xml$|*.csv$")
+for (f in data_package_files){
+  from <- file.path(PREFIX, f)
+  to <- file.path('data_package',f)
+  file.copy(from=from,to=to)
+}
+
+# EMLeditor::upload_data_package('data_package')
+```
+
+From within DataStore you should be able to extract all the information from the metadata file to populate the relevant DataStore fields. 
+In the upper right, select "Edit" from the drop down menu. 
+Then click on the "Files and Links" tab. 
+On the left side of the files list, select the radio button corresponding to your metadata.
+Then click the "Extract Metadata" button from the top right of box with the files listed in it. 
+
+Please don't activate your reference just yet! Data package references need to be reviewed prior to activation. We are still working on what that review process will look like.

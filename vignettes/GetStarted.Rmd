@@ -1,5 +1,6 @@
 ---
-title: "NCRNForestVegetation"
+title: "Get Started"
+date: today
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{NCRNForestVegetation}
@@ -14,6 +15,13 @@ knitr::opts_chunk$set(
 )
 ```
 
+# Get Started
+
 ```{r setup}
+library('remotes')
+options(download.file.method = "wininet")
+remotes::install_github('NCRN/NCRNDataPackages')
 library(NCRNDataPackages)
 ```
+
+

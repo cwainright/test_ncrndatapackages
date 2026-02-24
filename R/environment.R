@@ -97,7 +97,7 @@ environment <- function(dependencies, github_packages){
     }
 
     # install renv if it's not already installed
-    if (!require("renv")){base::install.packages("renv")}
+    if (!require("renv")){utils::install.packages("renv")}
     library(renv)
 
     # get rid of an existing renv or start a renv
