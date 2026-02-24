@@ -95,7 +95,7 @@ NETWORK_CONSTANTS <- list(
                         ,'Vegetation'
                         ,'Vines'
                     )
-                    ,keywordThesaurus = c()
+                    # ,keywordThesaurus = c() # exclude this column unless you have thesaurus values
                 )
             )
             ,'ATTRIBUTES' <- list(
