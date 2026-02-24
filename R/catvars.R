@@ -72,6 +72,11 @@ setCategoricals <- function(catvar_files, categoricals, verbose=F){
         # NA is just a generic "left it blank".
         def <- 'Value was not recorded'
         df <- df %>% mutate(definition = ifelse(code == 'NA' & is.na(definition) | is.na(code) & is.na(definition) | code == '' & is.na(definition), def, definition))
+        # TODO: make this print the file and variable if the code is blank or NA
+        # EML will error downstream here for any attribute classed categorical with a blank as a level,
+        # so the user needs to know that it's invalid to call a column with NA as an option categorical
+        # something like this:
+        # cat(warn(paste0('    WARNING: ',attribute, ' does not exist in categoricals\n')))
 
 
         fileConn<-file(fpath)
