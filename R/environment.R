@@ -100,8 +100,13 @@ environment <- function(dependencies, github_packages){
     if (!require("renv")){base::install.packages("renv")}
     library(renv)
 
-    # initiate renv environment if project doesn't have one already
-    if ('renv' %in% list.files('.')==F & 'renv' %in% list.files(wd)==F){renv::init()}
+    # get rid of an existing renv or start a renv
+    if ('renv' %in% list.files(wd)){
+        unlink(file.path(wd, 'renv'), recursive = TRUE, force=T)
+        unlink(file.path(wd, 'renv.lock'), recursive = TRUE, force=T)
+    } else {
+        renv::init()
+    }
 
     # install dependencies first
     renv::install(
@@ -113,40 +118,17 @@ environment <- function(dependencies, github_packages){
     # install data package R-packages
     # Plan A: install from github
     # Plan B: download .zip from github and install from local
-    library(devtools)
-    library(remotes)
+    # library(devtools)
+    # library(remotes)
 
     failed_github_installs <- c()
     sucessful_installs <- c()
-
-    # find out what packages are already installed
-    tmp <- list.dirs('./renv')
-    shortnames <- c()
-    filepaths <- c()
-    for (i in seq(1:length(tmp))){
-        rel_filepath <- tmp[i]
-        shortname <- base::tail(strsplit(rel_filepath, '/')[[1]],1)
-        shortnames <- c(shortnames, shortname)
-        filepaths <- c(filepaths, rel_filepath)
-    }
-    rm(tmp)
 
     # Plan A: install from github
     for (pkg in github_packages){
         tryCatch(
             # try this
             {
-                # if the package is already installed, we have to manually delete
-                # for reasons, simply forcing a reinstall doesn't always work
-                # but deleting the folder and then reinstalling does always work. IDK.
-                shortname <- base::tail(strsplit(pkg, '/')[[1]],1)
-                if (shortname %in% shortnames){
-                    idx <- which(shortnames==shortname)
-                    if(length(idx)==1){
-                        unlink(filepaths[idx], recursive = TRUE, force=T)
-                    }
-                }
-
                 remotes::install_github(pkg, force=T, upgrade='never')
                 successful_installs <- c(successful_installs, pkg)
             }
@@ -200,5 +182,6 @@ environment <- function(dependencies, github_packages){
         #     }
         # )
     }
+    renv::snapshot()
 }
 
