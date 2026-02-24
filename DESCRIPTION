@@ -1,0 +1,21 @@
+Package: NCRNDataPackages
+Type: Package
+Title: Functions for NCRN Data Packages
+Version: 0.1.0
+Authors@R: c(
+    person(
+      given = "Charles"
+      ,family = "Wainright"
+      ,email = "charles_wainright@nps.gov"
+      ,role = c("aut", "cre")
+    )
+  )
+Maintainer: Charles Wainright <charles_wainright@nps.gov>
+Description: Tools that make building NPS data packages faster and more reproducible.
+License: MIT + file LICENSE
+Encoding: UTF-8
+LazyData: true
+Depends:
+Imports:
+URL:
+BugReports:
