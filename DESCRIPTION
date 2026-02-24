@@ -12,10 +12,20 @@ Authors@R: c(
   )
 Maintainer: Charles Wainright <charles_wainright@nps.gov>
 Description: Tools that make building NPS data packages faster and more reproducible.
-License: MIT + file LICENSE
+License: MIT
 Encoding: UTF-8
 LazyData: true
-Depends:
 Imports:
+    dplyr
+    ,crayon
+    ,base
+    ,renv
+    ,remotes
+    ,devtools
 URL:
 BugReports:
+RoxygenNote: 7.3.2
+Suggests: 
+    knitr,
+    rmarkdown
+VignetteBuilder: knitr

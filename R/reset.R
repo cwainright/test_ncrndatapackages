@@ -1,6 +1,26 @@
 # 2026-02-06
 # resets an R project to speed up iteration
 
+#' Remove project files for reproducibility
+#'
+#' Function will:
+#'   1. empty your global R environment of objects (dataframes, variables, etc.)
+#'   2. delete csv, txt, xml files in specified folders (usually the `data` folder in which your csvs are kept)
+#'   3. overwrite the csv files in `data/` to their counterpart in `originals/`
+#'
+#' @param originalfiles (chr, required): relative or absolute filepath to a folder of raw csv files (i.e., encoding issues are NOT fixed, invalid characters NOT removed, PII and CUI are NOT handled) E.g., 'originals'
+#' @param datafiles (chr, required): relative or absolute filepath to a folder of processed files (i.e., encoding issues are fixed, invalid characters removed, PII and CUI are handled) E.g., 'data'
+#' @param targets (vector, required): a vector of relative or absolute filepaths to folders whose contents should be deleted. E.g., c('data','data_package')
+#' @param blanks (vector, optional): a vector of column names whose values should be replaced by ''. E.g., c('RareSpecies','Quadrat_Notes)
+#'
+#' @returns None
+#' @export
+#'
+#' @examples
+#' \dontrun{
+#' reset_project(targets=c('data','data_package'), datafiles='data', originalfiles='originals', blanks=c('RareSpecies','Quadrat_Notes))
+#' }
+#'
 resetProject <- function(originalfiles, datafiles, targets, blanks){
     # Reset the entire project for reproducibility
     #
@@ -25,9 +45,6 @@ resetProject <- function(originalfiles, datafiles, targets, blanks){
     #   1. empty your global R environment of objects (dataframes, variables, etc.)
     #   2. delete csv, txt, xml files in specified folders (usually the `data` folder in which your csvs are kept)
     #   3. overwrite the csv files in `data/` to their counterpart in `originals/`
-    #
-    # Args:
-    #   None
     #
     # Returns:
     #   None
@@ -60,7 +77,7 @@ resetProject <- function(originalfiles, datafiles, targets, blanks){
         datafile <- file.path(datafiles,d)
         origfile <- file.path(originalfiles,d)
 
-        df <- read.csv(origfile, strip.white=T, header=T)
+        df <- base::read.csv(origfile, strip.white=T, header=T)
         cat(succeed(paste0("Processing file: ",origfile," ...\n")))
 
         # step 3: fix encoding and characters that break downstream code
@@ -78,7 +95,7 @@ resetProject <- function(originalfiles, datafiles, targets, blanks){
             }
         }
 
-        write.csv(df, datafile, row.names = F)
+        base::write.csv(df, datafile, row.names = F)
         cat(normal(paste0('    ',origfile, " overwrote ", datafile,"\n")))
 
     }

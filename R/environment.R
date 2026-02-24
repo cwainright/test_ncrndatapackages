@@ -1,6 +1,20 @@
 # 2026-02-06
 # helpers for maintaining data package R environments
 
+#' NCRNDataPackages::environment
+#'
+#' @param dependencies (str 'default' or vector, required): A vector of package names. 'default' uses a vector of packages that OneDrive usually breaks. E.g., c('data.table','ritis')
+#' @param github_packages (str 'default' or vector, required): A vector of package names with the github organization prepended. 'default' uses the vector of packages needed for 2025 data packages. E.g., c("EDIorg/taxonomyCleanr","nationalparkservice/NPSdataverse")
+#'
+#' @returns None
+#' @export
+#'
+#' @examples
+#' \dontrun{
+#' environment('default','default')
+#' environment(c('data.table','ritis'), c("EDIorg/taxonomyCleanr","nationalparkservice/NPSdataverse"))
+#' }
+#'
 environment <- function(dependencies, github_packages){
     # Build the R-environment for NPS data packages
     #
@@ -83,7 +97,7 @@ environment <- function(dependencies, github_packages){
     }
 
     # install renv if it's not already installed
-    if (!require("renv")){install.packages("renv")}
+    if (!require("renv")){base::install.packages("renv")}
     library(renv)
 
     # initiate renv environment if project doesn't have one already
@@ -111,7 +125,7 @@ environment <- function(dependencies, github_packages){
     filepaths <- c()
     for (i in seq(1:length(tmp))){
         rel_filepath <- tmp[i]
-        shortname <- tail(strsplit(rel_filepath, '/')[[1]],1)
+        shortname <- base::tail(strsplit(rel_filepath, '/')[[1]],1)
         shortnames <- c(shortnames, shortname)
         filepaths <- c(filepaths, rel_filepath)
     }
@@ -125,7 +139,7 @@ environment <- function(dependencies, github_packages){
                 # if the package is already installed, we have to manually delete
                 # for reasons, simply forcing a reinstall doesn't always work
                 # but deleting the folder and then reinstalling does always work. IDK.
-                shortname <- tail(strsplit(pkg, '/')[[1]],1)
+                shortname <- base::tail(strsplit(pkg, '/')[[1]],1)
                 if (shortname %in% shortnames){
                     idx <- which(shortnames==shortname)
                     if(length(idx)==1){

@@ -1,5 +1,9 @@
 
 
+# library(crayon)
+warn <- crayon::red$bold
+succeed <- crayon::blue$bold
+normal <- crayon::bold
 
 GLOBAL_CONSTANTS <- list(
     # constants to re-use in definitions

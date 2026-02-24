@@ -1,6 +1,18 @@
 # 2026-02-06
 # alter and validate data package categorical variable (catvar) files
 
+#' Title
+#'
+#' @param catvar_files
+#' @param categoricals
+#' @param verbose
+#'
+#' @returns
+#' @export
+#'
+#' @examples
+#' \dontrun{
+#' }
 setCategoricals <- function(catvar_files, categoricals, verbose=F){
     # Set values for each catvars file
     #
@@ -48,7 +60,7 @@ setCategoricals <- function(catvar_files, categoricals, verbose=F){
     #
     for (f in catvar_files){
         fpath <- file.path(PREFIX,f) # PREFIX is a global variable that's instantiated outside the scope of this function
-        df <- read.delim(fpath, sep = "\t", header = TRUE, strip.white = TRUE)
+        df <- base::read.delim(fpath, sep = "\t", header = TRUE, strip.white = TRUE)
         cat(normal(paste0('Updating ',fpath,'\n')))
         for(i in seq(1:nrow(df))){
             attribute <- df$attributeName[i]
@@ -57,7 +69,7 @@ setCategoricals <- function(catvar_files, categoricals, verbose=F){
 
                 for (c in names(categoricals[[attribute]])){
                     def <- categoricals[[attribute]][[c]]
-                    df <- df %>% mutate(definition = ifelse(attributeName == attribute & code == c, def, definition))
+                    df <- df %>% dplyr::mutate(definition = ifelse(attributeName == attribute & code == c, def, definition))
                     if(verbose==T){cat(normal(paste0('        Set $definition where $attributeName==',attribute,' and ','$code==',code,'\n')))}
                 }
 
@@ -71,7 +83,7 @@ setCategoricals <- function(catvar_files, categoricals, verbose=F){
         # different meanings for NAs among files.
         # NA is just a generic "left it blank".
         def <- 'Value was not recorded'
-        df <- df %>% mutate(definition = ifelse(code == 'NA' & is.na(definition) | is.na(code) & is.na(definition) | code == '' & is.na(definition), def, definition))
+        df <- df %>% dplyr::mutate(definition = ifelse(code == 'NA' & is.na(definition) | is.na(code) & is.na(definition) | code == '' & is.na(definition), def, definition))
         # TODO: make this print the file and variable if the code is blank or NA
         # EML will error downstream here for any attribute classed categorical with a blank as a level,
         # so the user needs to know that it's invalid to call a column with NA as an option categorical
@@ -80,12 +92,7 @@ setCategoricals <- function(catvar_files, categoricals, verbose=F){
 
 
         fileConn<-file(fpath)
-        write.table(df, fileConn, sep = "\t", row.names = FALSE, col.names = TRUE, quote = FALSE)
+        base::write.table(df, fileConn, sep = "\t", row.names = FALSE, col.names = TRUE, quote = FALSE)
         cat('--------------------------------------------------------------------\n') # print a line between the files
     }
-}
-
-validateCategoricals <- function(catvar_files, verbose=F){
-    # TODO: check that the catvars files are complete
-    # look for blanks or NAs, basically
 }

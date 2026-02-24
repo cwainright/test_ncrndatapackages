@@ -1,1 +1,3 @@
 exportPattern("^[[:alpha:]]+")
+importFrom("utils", "install.packages", "read.delim", "tail",
+               "write.csv", "write.table")

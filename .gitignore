@@ -6,3 +6,5 @@
 .Rbuildignore
 *.Rproj
 renv/*
+dev_environment.R
+inst/doc
