@@ -77,6 +77,8 @@ environment <- function(dependencies, github_packages){
         ,'ellipsis'
         ,'gtable'
         ,'scales'
+        ,'nlme'
+        ,'Matrix'
     )
     default_github_packages <- c(
         "EDIorg/taxonomyCleanr"
@@ -87,6 +89,8 @@ environment <- function(dependencies, github_packages){
         ,"nationalparkservice/emleditor"
         ,"nationalparkservice/npsutils"
         ,"nationalparkservice/NPSdataverse"
+        # TODO: un-comment when available on github
+        # ,"NCRN/NCRNDataPackages"
     )
 
     if (dependencies=='default'){
@@ -96,17 +100,19 @@ environment <- function(dependencies, github_packages){
         github_packages <- default_github_packages
     }
 
+    # get rid of an existing renv and start over
+    if ('renv' %in% list.files(wd)){
+        unlink(file.path(wd, 'renv'), recursive = TRUE, force=T)
+        unlink(file.path(wd, 'renv.lock'), recursive = TRUE, force=T)
+    }
+
     # install renv if it's not already installed
     if (!require("renv")){utils::install.packages("renv")}
     library(renv)
 
-    # get rid of an existing renv or start a renv
-    if ('renv' %in% list.files(wd)){
-        unlink(file.path(wd, 'renv'), recursive = TRUE, force=T)
-        unlink(file.path(wd, 'renv.lock'), recursive = TRUE, force=T)
-    } else {
-        renv::init()
-    }
+    renv::settings$snapshot.type("implicit")
+    # renv::init(force=T, restart=F, load=T)
+    renv::init(bare=T, restart=F, load=T)
 
     # install dependencies first
     renv::install(
@@ -122,7 +128,7 @@ environment <- function(dependencies, github_packages){
     # library(remotes)
 
     failed_github_installs <- c()
-    sucessful_installs <- c()
+    successful_installs <- c()
 
     # Plan A: install from github
     for (pkg in github_packages){
@@ -139,8 +145,11 @@ environment <- function(dependencies, github_packages){
         )
     }
     cat(paste0('Finished first-round of package installs\n'))
+
+    if (all(successful_installs==failed_github_installs)){failed_github_installs <- c()} # TODO: figure out why install tryCatch() above thinks installs error
+
     if(length(failed_github_installs)==0){
-        cat(paste0('All ',length(github_packages),' installs complete!\n'))
+        cat(paste0('All ',length(github_packages),' installs complete!\n\n\n'))
     } else {
         cat(paste0('Successful installs:',length(successful_installs),'\n'))
         cat(paste0('Failed installs:',length(failed_github_installs),'\n'))
