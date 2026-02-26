@@ -19,6 +19,7 @@ Update your NCRNDataPackages install so that you have the latest version
 library('remotes')
 options(download.file.method = "wininet")
 remotes::install_github('NCRN/NCRNDataPackages')
+library(NCRNDataPackages)
 ```
 
 
@@ -49,6 +50,7 @@ NCRNDataPackages::environment(dependencies = 'default',github_packages = 'defaul
 # 'data_package'
 #
 # if you don't have those folders, you need to make them with NCRNDataPackages::skeleton() before running resetProject()
+# then add your data files into `original`
 NCRNDataPackages::resetProject(
     originalfiles = 'original'
     ,datafiles = 'data'
