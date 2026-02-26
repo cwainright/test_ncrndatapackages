@@ -101,10 +101,10 @@ environment <- function(dependencies, github_packages){
     }
 
     # get rid of an existing renv and start over
-    if ('renv' %in% list.files(wd)){
-        unlink(file.path(wd, 'renv'), recursive = TRUE, force=T)
-        unlink(file.path(wd, 'renv.lock'), recursive = TRUE, force=T)
-    }
+    # if ('renv' %in% list.files(wd)){
+    #     unlink(file.path(wd, 'renv'), recursive = TRUE, force=T)
+    #     unlink(file.path(wd, 'renv.lock'), recursive = TRUE, force=T)
+    # }
 
     # install renv if it's not already installed
     if (!require("renv")){utils::install.packages("renv")}
@@ -112,7 +112,8 @@ environment <- function(dependencies, github_packages){
 
     renv::settings$snapshot.type("implicit")
     # renv::init(force=T, restart=F, load=T)
-    renv::init(bare=T, restart=F, load=T)
+    # renv::init(bare=T, restart=F, load=T)
+    renv::init(restart=F, load=T)
 
     # install dependencies first
     renv::install(

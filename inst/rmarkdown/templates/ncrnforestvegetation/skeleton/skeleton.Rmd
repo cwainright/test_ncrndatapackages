@@ -103,10 +103,15 @@ NCRNDataPackages::validateCategoricals(catvar_files = catvar_files)
 ## Geographic Coverage
 
 ```{r}
-TABLE <- NCRNDataPackages::getAttribute(network = 'NCRN', protocol = 'FORESTVEGETATION', level = 'COVERAGE', sublevel = 'GEOGRAPHIC', attribute = 'DATA_NAMES')
-LATITUDE <- NCRNDataPackages::getAttribute(network = 'NCRN', protocol = 'FORESTVEGETATION', level = 'COVERAGE', sublevel = 'GEOGRAPHIC', attribute = 'LATITUDE')
-LONGITUDE <- NCRNDataPackages::getAttribute(network = 'NCRN', protocol = 'FORESTVEGETATION', level = 'COVERAGE', sublevel = 'GEOGRAPHIC', attribute = 'LONGITUDE')
-SITENAME <- NCRNDataPackages::getAttribute(network = 'NCRN', protocol = 'FORESTVEGETATION', level = 'COVERAGE', sublevel = 'GEOGRAPHIC', attribute = 'SITENAME')
+TABLE <- NCRNDataPackages::GLOBAL_CONSTANTS[['NCRN']][['FORESTVEGETATION']][['COVERAGE']][['GEOGRAPHIC']][['TABLE']]
+LATITUDE <- NCRNDataPackages::GLOBAL_CONSTANTS[['NCRN']][['FORESTVEGETATION']][['COVERAGE']][['GEOGRAPHIC']][['LATITUDE']]
+LONGITUDE <- NCRNDataPackages::GLOBAL_CONSTANTS[['NCRN']][['FORESTVEGETATION']][['COVERAGE']][['GEOGRAPHIC']][['LONGITUDE']]
+SITENAME <- NCRNDataPackages::GLOBAL_CONSTANTS[['NCRN']][['FORESTVEGETATION']][['COVERAGE']][['GEOGRAPHIC']][['SITENAME']]
+
+# TABLE <- NCRNDataPackages::getAttribute(network = 'NCRN', protocol = 'FORESTVEGETATION', level = 'COVERAGE', sublevel = 'GEOGRAPHIC', attribute = 'DATA_NAMES')
+# LATITUDE <- NCRNDataPackages::getAttribute(network = 'NCRN', protocol = 'FORESTVEGETATION', level = 'COVERAGE', sublevel = 'GEOGRAPHIC', attribute = 'LATITUDE')
+# LONGITUDE <- NCRNDataPackages::getAttribute(network = 'NCRN', protocol = 'FORESTVEGETATION', level = 'COVERAGE', sublevel = 'GEOGRAPHIC', attribute = 'LONGITUDE')
+# SITENAME <- NCRNDataPackages::getAttribute(network = 'NCRN', protocol = 'FORESTVEGETATION', level = 'COVERAGE', sublevel = 'GEOGRAPHIC', attribute = 'SITENAME')
 
 EMLassemblyline::template_geographic_coverage(
     path = file.path(DATAFOLDER)
@@ -114,7 +119,7 @@ EMLassemblyline::template_geographic_coverage(
     ,data.table = TABLE
     ,lat.col = LATITUDE
     ,lon.col = LONGITUDE
-    ,site.col = LONGITUDE
+    ,site.col = SITENAME
     ,write.file = TRUE
     )
 ```
@@ -138,9 +143,13 @@ WARNING! Taxonomic coverage takes a long time to run!
 ## Create EML file
 
 ```{r}
-DATA_NAMES <- NCRNDataPackages::getAttribute(network = 'NCRN', protocol = 'FORESTVEGETATION', level = 'PACKAGE', attribute = 'DATA_NAMES')
-DATA_DESCRIPTIONS <- NCRNDataPackages::getDataDescriptions(network = 'NCRN', protocol = 'FORESTVEGETATION', level = 'PACKAGE', attribute = 'DATA_DESCRIPTIONS')
-DATA_TYPE <- NCRNDataPackages::getDataDescriptions(network = 'NCRN', protocol = 'FORESTVEGETATION', level = 'PACKAGE', attribute = 'DATA_TYPE')
+DATA_NAMES <- NCRNDataPackages::GLOBAL_CONSTANTS[['NCRN']][['FORESTVEGETATION']][['PACKAGE']][['DATA_NAMES']]
+DATA_DESCRIPTIONS <- NCRNDataPackages::GLOBAL_CONSTANTS[['NCRN']][['FORESTVEGETATION']][['PACKAGE']][['DATA_DESCRIPTIONS']]
+DATA_TYPE <- NCRNDataPackages::GLOBAL_CONSTANTS[['NCRN']][['FORESTVEGETATION']][['PACKAGE']][['DATA_TYPE']]
+
+# DATA_NAMES <- NCRNDataPackages::getAttribute(network = 'NCRN', protocol = 'FORESTVEGETATION', level = 'PACKAGE', attribute = 'DATA_NAMES')
+# DATA_DESCRIPTIONS <- NCRNDataPackages::getDataDescriptions(network = 'NCRN', protocol = 'FORESTVEGETATION', level = 'PACKAGE', attribute = 'DATA_DESCRIPTIONS')
+# DATA_TYPE <- NCRNDataPackages::getDataDescriptions(network = 'NCRN', protocol = 'FORESTVEGETATION', level = 'PACKAGE', attribute = 'DATA_TYPE')
 
 my_metadata <- EMLassemblyline::make_eml(path = file.path(DATAFOLDER),
                dataset.title = PACKAGE_TITLE,

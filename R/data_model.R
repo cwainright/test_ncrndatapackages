@@ -3,7 +3,7 @@ dataModel <- function() {
     'NCRN' <- list( # network code
         'WATER' = list( # name of protocol, NO SPACES!
             'CORE' = list( # for EMLassemblyline::template_core_metadata()
-                  'abstract'="project abstract goes here"
+              'abstract'="project abstract goes here"
                ,'additional_info'="project description goes here"
                ,'methods'="text or url for methods"
                ,'personnel' = data.frame(
